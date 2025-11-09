@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Para Você — Meu Amor</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&family=Great+Vibes&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg1:#0f0b0b; --bg2:#2b0b0b; --accent:#e14545;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;font-family:Poppins,system-ui,Arial;color:#fff;background:linear-gradient(160deg,var(--bg1),var(--bg2));overflow-x:hidden;scroll-behavior:smooth}
+
+    /* Loader */
+    #loader{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,var(--bg1),var(--bg2));z-index:9999;transition:opacity .8s ease}
+    #loader.fade{opacity:0;pointer-events:none}
+    #loader span{font-family:'Great Vibes',cursive;font-size:46px;color:var(--accent);animation:pulse 2s infinite alternate}
+    @keyframes pulse{from{opacity:.7;transform:scale(.98)}to{opacity:1;transform:scale(1.03)}}
+
+    /* Layout */
+    .wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:3rem 1.25rem;opacity:0;transform:translateY(18px);transition:opacity 900ms ease,transform 900ms ease}
+    .wrap.show{opacity:1;transform:none}
+    .card{width:100%;max-width:1100px;margin:0 auto;background:linear-gradient(180deg,rgba(255,255,255,0.03),transparent);border-radius:18px;padding:36px;box-shadow:0 12px 48px rgba(0,0,0,0.55);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.04);position:relative;text-align:center;overflow:hidden}
+
+    header{margin-bottom:20px}
+    h1{font-family:'Great Vibes',cursive;font-size:58px;line-height:1;color:var(--accent);text-shadow:0 8px 34px rgba(225,69,69,0.25)}
+    p.lead{margin-top:8px;color:#f1d2d2;opacity:0.95;font-size:18px}
+
+    .music{margin:18px auto 8px;text-align:center}
+    iframe{border:none;border-radius:12px;box-shadow:0 6px 22px rgba(0,0,0,0.45);max-width:540px;width:100%;height:90px}
+
+    .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin:30px 0;align-items:center;justify-items:center}
+    .photo{position:relative;border-radius:12px;overflow:hidden;width:100%;max-width:520px;min-height:300px;box-shadow:0 10px 34px rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.03)}
+    .photo img{width:100%;height:100%;object-fit:cover;transition:transform 900ms cubic-bezier(.2,.9,.3,1),filter .5s}
+    .photo:hover img{transform:scale(1.04);filter:brightness(.96)}
+    .overlay{position:absolute;left:0;bottom:0;width:100%;padding:18px;background:linear-gradient(0deg,rgba(0,0,0,0.6),transparent);color:white;text-shadow:0 6px 18px rgba(0,0,0,0.5)}
+    .overlay h3{margin:0;font-size:20px}
+    .overlay p{margin:6px 0 0;font-size:14px;opacity:0.95}
+
+    .words{margin-top:22px;padding:22px;background:linear-gradient(90deg,rgba(255,255,255,0.02),transparent);border-radius:12px;text-align:justify;line-height:1.8}
+    .words p{margin:0 0 14px;font-size:17px}
+    .accent{color:var(--accent);font-weight:700}
+
+    .cta{display:inline-block;margin-top:8px;padding:12px 22px;border-radius:999px;background:linear-gradient(90deg,var(--accent),#ff6b6b);color:white;text-decoration:none;font-weight:700;box-shadow:0 10px 30px rgba(225,69,69,0.18);transition:transform .25s ease}
+    .cta:hover{transform:scale(1.04)}
+
+    /* hearts */
+    .hearts{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+    .hearts i{position:absolute;display:block;opacity:0;color:var(--accent);animation:rise linear infinite;font-size:18px;filter:drop-shadow(0 6px 10px rgba(225,69,69,0.08))}
+    @keyframes rise{
+      0%{opacity:0;transform:translateY(18px) scale(.6)}
+      8%{opacity:1}
+      50%{opacity:.9;transform:translateY(-220px) scale(1)}
+      100%{opacity:0;transform:translateY(-420px) scale(.8)}
+    }
+
+    /* final */
+    footer{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:30px;padding-top:18px;border-top:1px dashed rgba(255,255,255,0.06);font-size:15px;color:#f5eaea;text-align:center}
+    .final-love{margin-top:8px;opacity:0;transform:translateY(8px);transition:opacity 1s ease 600ms,transform 1s ease 600ms}
+    .final-love.show{opacity:1;transform:none}
+    .final-love h2{font-family:'Great Vibes',cursive;font-size:72px;color:var(--accent);animation:heartbeat 2.1s infinite ease-in-out;text-shadow:0 0 28px rgba(225,69,69,0.35)}
+    @keyframes heartbeat{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+
+    /* reveal/float effect for scroll */
+    .reveal{opacity:0;transform:translateY(18px) scale(.995);transition:opacity 900ms ease,transform 900ms ease}
+    .reveal.visible{opacity:1;transform:none}
+
+    @media(max-width:880px){h1{font-size:44px}.final-love h2{font-size:56px}.words{text-align:center}}
+    @media(max-width:420px){h1{font-size:36px}.photo{min-height:200px}.final-love h2{font-size:44px}}
+  </style>
+</head>
+
+<body>
+  <!-- Preloader -->
+  <div id="loader"><span>Carregando amor...</span></div>
+
+  <div class="wrap">
+    <div class="card">
+      <header>
+        <h1>Para Você</h1>
+        <p class="lead">Meu amor, meu lar — cada batida do meu coração é por você.</p>
+      </header>
+
+      <!-- YouTube music (Minha Preta Rara) - autoplay attempted -->
+      <div class="music reveal" id="music-wrap" aria-hidden="false">
+        <!-- YouTube iframe: id 'yt-player' used by JS to attempt play/unmute -->
+        <iframe id="yt-player"
+          src="https://www.youtube.com/embed/sQQsR3rTj2k?autoplay=1&loop=1&playlist=sQQsR3rTj2k&rel=0&modestbranding=1"
+          allow="autoplay; encrypted-media; fullscreen" loading="lazy">
+        </iframe>
+      </div>
+
+      <!-- Gallery -->
+      <section class="gallery reveal" id="gallery">
+        <div class="photo">
+          <img src="IMG_1077.jpg" alt="Foto 1">
+          <div class="overlay">
+            <h3>Quando você sorri</h3>
+            <p>o mundo ganha novas cores.</p>
+          </div>
+        </div>
+
+        <div class="photo">
+          <img src="IMG_1083.jpg" alt="Foto 2">
+          <div class="overlay">
+            <h3>Seu olhar</h3>
+            <p>é o meu refúgio e meu destino.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Romantic text -->
+      <section class="words reveal" id="words">
+        <p>Você é a poesia que o tempo escreveu devagar. <span class="accent">Cada gesto seu</span> acende uma luz no meu mundo e me faz querer ser melhor.</p>
+        <p>Meu amor por você é calmo e intenso, simples e infinito — é tudo o que eu não sabia que faltava.</p>
+        <p>Quero que cada amanhecer tenha o seu sorriso e cada noite o som do seu nome.</p>
+        <p><span class="accent">Amar você</span> é encontrar beleza até no silêncio. É sentir que a vida faz sentido nas coisas simples: no toque, no olhar, no riso.</p>
+        <p>Se eu pudesse, pararia o tempo em cada instante ao seu lado — porque contigo, o mundo inteiro fica em paz.</p>
+        <p>Você é minha calma, minha bagunça boa, minha certeza. E eu sou todo seu.</p>
+        <a class="cta" href="#final" id="btn-final">Ver o final</a>
+      </section>
+
+      <div class="hearts" id="hearts" aria-hidden="true"></div>
+
+      <footer id="final">
+        <div>Feito com ♥ — <strong>Você</strong></div>
+        <div>Design alinhado • Perfeito</div>
+        <div class="final-love" id="final-love"><h2>Te Amo</h2></div>
+      </footer>
+
+      <!-- Invisible audio tag for wind ambience (discreet, loop) -->
+      <!-- >>> REPLACE WIND_SRC with the direct .mp3 URL you choose from Pixabay <<< -->
+      <!-- Example placeholder: WIND_SRC = "https://cdn.pixabay.com/download/audio/2021/10/15/audio_abcdef12345.mp3?filename=wind-ambient.mp3" -->
+      <audio id="wind-audio" loop preload="auto">
+        <source id="wind-src" src="WIND_SRC" type="audio/mpeg">
+        Seu navegador não suporta áudio.
+      </audio>
+
+      <!-- Fallback control if autoplay blocked -->
+      <div id="controls" style="position:fixed;right:18px;bottom:18px;z-index:9998;display:none;">
+        <button id="play-all" style="background:var(--accent);color:white;border:0;padding:10px 14px;border-radius:999px;box-shadow:0 8px 20px rgba(225,69,69,0.18);cursor:pointer;font-weight:700">
+          Tocar som
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    /***********************
+     * Replace WIND_SRC:
+     * <<-- IMPORTANT -->> 
+     * Substitua a string "WIND_SRC" no atributo src do elemento <source id="wind-src"> 
+     * por um link direto para um .mp3 do Pixabay (ou Mixkit). Exemplo:
+     * https://cdn.pixabay.com/download/audio/2021/10/15/audio_abcdef12345.mp3?filename=wind-ambient.mp3
+     ***********************/
+
+    // Preloader
+    const loader = document.getElementById('loader');
+    window.addEventListener('load', () => {
+      setTimeout(()=> {
+        loader.classList.add('fade');
+        document.querySelector('.wrap').classList.add('show');
+      }, 1000);
+    });
+
+    // Scroll reveal (suave + flutuação)
+    const revealEls = document.querySelectorAll('.reveal');
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.12 });
+    revealEls.forEach(el => io.observe(el));
+
+    // Floating parallax for card subtle movement
+    const card = document.querySelector('.card');
+    window.addEventListener('mousemove', (e) => {
+      const x = (e.clientX - window.innerWidth/2) / 80;
+      const y = (e.clientY - window.innerHeight/2) / 110;
+      card.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    });
+
+    // Hearts animation generator
+    const hearts = document.getElementById('hearts');
+    function createHeart(){
+      const i = document.createElement('i');
+      i.textContent = '❤';
+      i.style.left = (Math.random()*82 + 6) + '%'; // margins
+      i.style.fontSize = (Math.random()*22 + 12) + 'px';
+      i.style.animationDuration = (Math.random()*5 + 6) + 's';
+      i.style.opacity = (Math.random()*0.6 + 0.4);
+      hearts.appendChild(i);
+      // remove after full lifetime
+      setTimeout(()=> { i.remove(); }, 11000);
+    }
+    // burst a few at start, then steady stream
+    for(let i=0;i<8;i++) setTimeout(createHeart, i*180);
+    const heartsInterval = setInterval(createHeart, 420);
+
+    // Final 'Te Amo' reveal when footer enters view
+    const finalLove = document.getElementById('final-love');
+    const finalObserver = new IntersectionObserver((entries)=>{
+      entries.forEach(e => { if(e.isIntersecting) finalLove.classList.add('show'); });
+    }, {threshold:0.35});
+    finalObserver.observe(document.getElementById('final'));
+
+    /***********************
+     * Audio management:
+     * - YouTube iframe may be blocked for autoplay by browser policies.
+     * - wind-audio is discreet (we set low volume in JS).
+     * - If autoplay blocked, show a "Tocar som" button.
+     ***********************/
+    const windAudio = document.getElementById('wind-audio');
+    windAudio.volume = 0.08; // very discrete (8%)
+    const ytIframe = document.getElementById('yt-player');
+    const controlsWrap = document.getElementById('controls');
+    const playAllBtn = document.getElementById('play-all');
+
+    // attempt to play wind audio & youtube programmatically
+    async function tryPlayAll(){
+      let anyPlayed = false;
+
+      // Try wind audio
+      try {
+        await windAudio.play();
+        anyPlayed = true;
+      } catch(e) {
+        // autoplay blocked for wind-audio
+      }
+
+      // Try to play Youtube by sending postMessage to iframe (YouTube API quick play attempt)
+      try {
+        // request iframe to play via postMessage (works if allowed)
+        ytIframe.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', '*');
+        anyPlayed = true;
+      } catch(e) {
+        // ignore
+      }
+
+      // If nothing played, show controls button so user can start audio
+      if(!anyPlayed) {
+        controlsWrap.style.display = 'block';
+      } else {
+        controlsWrap.style.display = 'none';
+      }
+    }
+
+    // run tryPlayAll after small delay (let iframe load)
+    setTimeout(tryPlayAll, 1200);
+
+    // If user clicks play-all, try to unmute/play everything
+    playAllBtn.addEventListener('click', async () => {
+      try {
+        await windAudio.play();
+      } catch(e){}
+      // send play command to YouTube player
+      try { ytIframe.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', '*'); } catch(e){}
+      controlsWrap.style.display = 'none';
+    });
+
+    // Enable youtube iframe to accept API commands by adding enablejsapi parameter if you want stronger control.
+    // (Optional improvement: change iframe src to include &enablejsapi=1 and load YouTube API for reliable control.)
+
+    // Smooth scroll for "Ver o final" button
+    document.getElementById('btn-final').addEventListener('click', (ev) => {
+      ev.preventDefault();
+      document.getElementById('final').scrollIntoView({behavior:'smooth'});
+    });
+
+    // Accessibility: pause heart generator when page hidden to save CPU
+    document.addEventListener('visibilitychange', () => {
+      if(document.hidden) clearInterval(heartsInterval);
+      else setInterval(createHeart, 420);
+    });
+  </script>
+</body>
+</html>
